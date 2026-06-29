@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agendamento — Sistema de Consultório</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --green:#20b282;--green-dark:#0d8a5e;--green-deeper:#0a6647;
+  --green-light:#e8f5f0;--green-pale:#f0f9f6;--green-border:#c8e6da;
+  --text:#1a2e26;--text-mid:#3d6b56;--text-soft:#6b9e8a;--text-hint:#9ac9b5;
+  --white:#fff;--surface:#f7fdf9;--card-border:#d4ede4;
+  --blue:#5b74e8;--blue-bg:#e8f0ff;--blue-text:#2c3ea8;
+  --amber:#f08c20;--amber-bg:#fff3e8;--amber-text:#8a5210;
+  --red:#e24b4a;--red-bg:#fef0f0;--red-text:#a32d2d;
+  --purple:#7f77dd;--purple-bg:#eeedfe;--purple-text:#534ab7;
+  --radius:12px;--radius-lg:16px;--radius-xl:20px;
+}
+body{font-family:'Inter',sans-serif;background:var(--green-pale);color:var(--text);min-height:100vh;}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--green-border);border-radius:6px;}
+
+/* ─── LOGIN ─── */
+#loginScreen{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;background:linear-gradient(150deg,#e8f5f0 0%,#d0ede5 40%,#b5ddd0 100%);
+  position:relative;overflow:hidden;
+}
+#loginScreen::before{
+  content:'';position:absolute;width:700px;height:700px;border-radius:50%;
+  background:rgba(32,178,130,0.07);top:-250px;right:-200px;
+}
+#loginScreen::after{
+  content:'';position:absolute;width:500px;height:500px;border-radius:50%;
+  background:rgba(13,138,94,0.05);bottom:-200px;left:-150px;
+}
+.login-bg-icon{
+  position:absolute;
+  color:rgba(13,138,94,0.12);
+  z-index:0;
+  pointer-events:none;
+  filter:drop-shadow(0 8px 18px rgba(13,138,94,0.1));
+}
+.login-bg-icon.i1{font-size:120px;top:70px;left:110px;transform:rotate(-12deg);}
+.login-bg-icon.i2{font-size:92px;bottom:110px;right:130px;transform:rotate(10deg);}
+.login-bg-icon.i3{font-size:70px;top:180px;right:260px;transform:rotate(-8deg);}
+.login-box{
+  background:#fff;border-radius:28px;padding:52px 48px;width:440px;
+  box-shadow:0 24px 64px rgba(0,90,60,0.16);position:relative;z-index:1;
+}
+.login-brand{text-align:center;margin-bottom:36px;}
+.login-icon{
+  width:72px;height:72px;border-radius:22px;
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 18px;box-shadow:0 8px 24px rgba(13,138,94,0.3);
+}
+.login-icon i{font-size:34px;color:#fff;}
+.login-brand h1{font-size:28px;font-weight:700;color:var(--green-deeper);letter-spacing:-0.5px;}
+.login-brand p{font-size:13px;color:var(--text-soft);margin-top:5px;}
+.login-divider{display:flex;align-items:center;gap:12px;margin-bottom:24px;}
+.login-divider hr{flex:1;border:none;border-top:1px solid var(--green-border);}
+.login-divider span{font-size:12px;color:var(--text-hint);font-weight:500;}
+.f-group{margin-bottom:18px;}
+.f-group label{display:block;font-size:13px;font-weight:600;color:var(--text-mid);margin-bottom:7px;}
+.f-wrap{position:relative;}
+.f-wrap i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-hint);font-size:18px;pointer-events:none;}
+.f-wrap input{
+  width:100%;padding:13px 16px 13px 44px;
+  border:1.5px solid var(--green-border);border-radius:var(--radius);
+  font-size:14px;font-family:'Inter',sans-serif;background:var(--surface);
+  color:var(--text);outline:none;transition:all .2s;
+}
+.f-wrap input:focus{border-color:var(--green);background:#fff;box-shadow:0 0 0 4px rgba(32,178,130,0.12);}
+.login-error{
+  display:none;background:var(--red-bg);border:1px solid #f5c5c5;
+  color:var(--red-text);font-size:13px;padding:11px 14px;border-radius:10px;
+  margin-bottom:16px;text-align:center;font-weight:500;
+}
+.btn-login{
+  width:100%;padding:15px;
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  color:#fff;border:none;border-radius:var(--radius);
+  font-size:15px;font-weight:700;font-family:'Inter',sans-serif;
+  cursor:pointer;letter-spacing:0.3px;transition:all .2s;
+  box-shadow:0 4px 16px rgba(13,138,94,0.25);
+}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(13,138,94,0.38);}
+.btn-login:active{transform:translateY(0);}
+.login-footer{text-align:center;margin-top:20px;font-size:12px;color:var(--text-hint);}
+
+/* ─── APP LAYOUT ─── */
+#appWrap{display:none;min-height:100vh;}
+.sidebar{
+  width:255px;background:#fff;position:fixed;top:0;left:0;height:100vh;
+  border-right:1px solid var(--card-border);display:flex;flex-direction:column;z-index:100;
+  transition:transform .25s;
+}
+.sb-header{padding:22px 18px 18px;border-bottom:1px solid var(--green-light);}
+.sb-logo{display:flex;align-items:center;gap:11px;}
+.sb-logo-icon{
+  width:42px;height:42px;border-radius:13px;
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(13,138,94,0.25);
+}
+.sb-logo-icon i{font-size:22px;color:#fff;}
+.sb-logo-text h2{font-size:17px;font-weight:700;color:var(--green-deeper);letter-spacing:-0.3px;}
+.sb-logo-text span{font-size:11px;color:var(--text-hint);font-weight:400;}
+.sb-nav{padding:14px 10px;flex:1;overflow-y:auto;}
+.sb-section{font-size:10px;font-weight:700;color:var(--text-hint);letter-spacing:1px;text-transform:uppercase;padding:10px 10px 6px;}
+.nav-item{
+  display:flex;align-items:center;gap:11px;padding:10px 12px;
+  border-radius:10px;cursor:pointer;transition:all .15s;
+  color:var(--text-soft);font-size:13.5px;font-weight:500;margin-bottom:2px;
+  border:none;background:none;width:100%;text-align:left;font-family:'Inter',sans-serif;
+}
+.nav-item:hover{background:var(--green-pale);color:var(--green-dark);}
+.nav-item.active{background:var(--green-light);color:var(--green-dark);font-weight:600;}
+.nav-item i{font-size:19px;min-width:22px;}
+.sb-footer{padding:14px 16px;border-top:1px solid var(--green-light);}
+.sb-user{display:flex;align-items:center;gap:10px;}
+.sb-avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:700;font-size:13px;flex-shrink:0;
+}
+.sb-user-info p{font-size:13px;font-weight:600;color:var(--text);}
+.sb-user-info span{font-size:11px;color:var(--text-soft);}
+.btn-logout{
+  margin-left:auto;background:none;border:none;cursor:pointer;
+  color:var(--text-hint);font-size:18px;padding:6px;border-radius:8px;
+  transition:all .15s;
+}
+.btn-logout:hover{color:var(--red);background:var(--red-bg);}
+
+/* ─── MAIN CONTENT ─── */
+.main{margin-left:255px;padding:28px 32px;min-height:100vh;}
+.page{display:none;}
+.page.active{display:block;animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;}
+.page-header-left h2{font-size:22px;font-weight:700;color:var(--green-deeper);letter-spacing:-0.3px;}
+.page-header-left p{font-size:13px;color:var(--text-soft);margin-top:3px;}
+.btn-primary{
+  display:flex;align-items:center;gap:8px;padding:11px 20px;
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  color:#fff;border:none;border-radius:var(--radius);font-size:13.5px;
+  font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;
+  transition:all .2s;box-shadow:0 4px 14px rgba(13,138,94,0.25);
+  white-space:nowrap;
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(13,138,94,0.35);}
+.btn-primary i{font-size:18px;}
+
+/* ─── STAT CARDS ─── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{
+  background:var(--white);border:1px solid var(--card-border);
+  border-radius:var(--radius-lg);padding:20px;position:relative;overflow:hidden;
+  transition:all .2s;
+}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,100,70,0.08);}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--green),var(--green-dark));
+}
+.stat-card.blue::before{background:linear-gradient(90deg,var(--blue),#7b8ff0);}
+.stat-card.amber::before{background:linear-gradient(90deg,var(--amber),#f0a840);}
+.stat-card.purple::before{background:linear-gradient(90deg,var(--purple),#9f96e8);}
+.stat-icon-wrap{
+  width:44px;height:44px;border-radius:12px;background:var(--green-light);
+  display:flex;align-items:center;justify-content:center;margin-bottom:14px;
+}
+.stat-icon-wrap.blue{background:var(--blue-bg);}
+.stat-icon-wrap.amber{background:var(--amber-bg);}
+.stat-icon-wrap.purple{background:var(--purple-bg);}
+.stat-icon-wrap i{font-size:22px;color:var(--green-dark);}
+.stat-icon-wrap.blue i{color:var(--blue);}
+.stat-icon-wrap.amber i{color:var(--amber);}
+.stat-icon-wrap.purple i{color:var(--purple);}
+.stat-num{font-size:32px;font-weight:700;color:var(--green-deeper);letter-spacing:-1px;}
+.stat-label{font-size:12.5px;color:var(--text-soft);font-weight:500;margin-top:4px;}
+.stat-sub{font-size:11px;color:var(--text-hint);margin-top:2px;}
+
+/* ─── CARDS / PANELS ─── */
+.card{background:var(--white);border:1px solid var(--card-border);border-radius:var(--radius-lg);overflow:hidden;}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--green-light);}
+.card-header h3{font-size:15px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;}
+.card-header h3 i{font-size:18px;color:var(--green);}
+.card-body{padding:18px 22px;}
+.chart-wrap{height:300px;}
+#clientsChart{width:100%;height:100%;display:block;}
+
+/* ─── TABLE ─── */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{
+  padding:11px 14px;text-align:left;font-size:11px;font-weight:700;
+  color:var(--text-hint);text-transform:uppercase;letter-spacing:0.6px;
+  background:var(--green-pale);border-bottom:1px solid var(--green-border);
+}
+tbody tr{border-bottom:1px solid var(--green-light);transition:background .12s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:var(--green-pale);}
+tbody td{padding:12px 14px;color:var(--text-mid);vertical-align:middle;}
+.td-name{font-weight:600;color:var(--text);}
+.td-avatar{
+  width:32px;height:32px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:12px;color:#fff;flex-shrink:0;
+}
+
+/* ─── BADGES ─── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.badge-green{background:var(--green-light);color:var(--green-dark);}
+.badge-blue{background:var(--blue-bg);color:var(--blue-text);}
+.badge-amber{background:var(--amber-bg);color:var(--amber-text);}
+.badge-red{background:var(--red-bg);color:var(--red-text);}
+.badge-purple{background:var(--purple-bg);color:var(--purple-text);}
+
+/* ─── CALENDAR ─── */
+.cal-topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--green-light);}
+.cal-nav{display:flex;align-items:center;gap:10px;}
+.cal-nav h3{font-size:17px;font-weight:700;color:var(--green-deeper);min-width:210px;text-align:center;}
+.btn-nav{
+  width:34px;height:34px;border:1.5px solid var(--green-border);
+  background:var(--surface);border-radius:9px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text-soft);transition:all .15s;
+}
+.btn-nav:hover{background:var(--green-light);border-color:var(--green);color:var(--green-dark);}
+.btn-today{
+  padding:8px 16px;background:var(--green-light);color:var(--green-dark);
+  border:1px solid var(--green-border);border-radius:8px;
+  font-size:12.5px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;
+}
+.cal-grid-head{display:grid;grid-template-columns:repeat(7,1fr);background:var(--green-pale);}
+.cal-day-lbl{
+  padding:10px 4px;text-align:center;font-size:11px;font-weight:700;
+  color:var(--text-hint);text-transform:uppercase;letter-spacing:0.5px;
+  border-bottom:1px solid var(--green-border);
+}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);}
+.cal-cell{
+  min-height:96px;border-right:0.5px solid var(--green-pale);
+  border-bottom:0.5px solid var(--green-pale);padding:7px;
+  cursor:pointer;transition:background .12s;position:relative;
+}
+.cal-cell:hover{background:var(--green-pale);}
+.cal-cell.other-month .day-n{color:#c0d5cc;}
+.cal-cell.is-today .day-n{
+  background:var(--green);color:#fff;width:26px;height:26px;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+}
+.day-n{font-size:13px;font-weight:600;color:var(--green-deeper);width:26px;height:26px;display:flex;align-items:center;justify-content:center;}
+.cal-ev{
+  background:var(--green-light);border-left:3px solid var(--green);
+  color:var(--green-dark);font-size:10.5px;font-weight:600;
+  padding:2px 6px;border-radius:4px;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cal-ev.tipo-retorno{background:var(--amber-bg);border-left-color:var(--amber);color:var(--amber-text);}
+.cal-ev.tipo-primeira{background:var(--blue-bg);border-left-color:var(--blue);color:var(--blue-text);}
+.cal-more{font-size:10px;color:var(--text-hint);padding:2px 6px;margin-top:2px;}
+
+/* ─── DAY PANEL ─── */
+.day-panel{margin-top:18px;}
+.appt-row{
+  display:flex;align-items:center;gap:14px;padding:13px 16px;
+  border-radius:var(--radius);border:1px solid var(--green-light);
+  background:var(--surface);margin-bottom:8px;
+  transition:all .15s;cursor:pointer;
+}
+.appt-row:hover{border-color:var(--green-border);background:#fff;}
+.appt-time{font-size:13px;font-weight:700;color:var(--green-deeper);min-width:52px;}
+.appt-av{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:700;font-size:12px;flex-shrink:0;
+}
+.appt-info p{font-size:13px;font-weight:600;color:var(--text);}
+.appt-info small{font-size:11.5px;color:var(--text-soft);}
+.appt-badge{margin-left:auto;flex-shrink:0;}
+
+/* ─── CLIENTS ─── */
+.clients-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;}
+.client-card{
+  background:#fff;border-radius:var(--radius-lg);border:1px solid var(--card-border);
+  padding:20px;transition:all .2s;
+}
+.client-card:hover{box-shadow:0 6px 20px rgba(0,100,70,0.1);transform:translateY(-2px);}
+.cc-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--green-light);}
+.cc-av{
+  width:48px;height:48px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:700;font-size:17px;flex-shrink:0;
+}
+.cc-name{font-size:15px;font-weight:700;color:var(--text);}
+.cc-badge{margin-top:4px;}
+.cc-fields{display:flex;flex-direction:column;gap:7px;}
+.cc-field{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-mid);}
+.cc-field i{font-size:16px;color:var(--text-hint);flex-shrink:0;}
+.plan-pill{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 12px;
+  border-radius:20px;background:var(--green-light);color:var(--green-dark);
+  font-size:11.5px;font-weight:700;border:1px solid var(--green-border);
+}
+
+/* ─── SEARCH ─── */
+.search-row{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.search-wrap{position:relative;flex:1;max-width:420px;}
+.search-wrap i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text-hint);font-size:17px;}
+.search-wrap input{
+  width:100%;padding:10px 14px 10px 40px;
+  border:1.5px solid var(--green-border);border-radius:var(--radius);
+  font-size:13.5px;font-family:'Inter',sans-serif;background:#fff;
+  color:var(--text);outline:none;transition:all .2s;
+}
+.search-wrap input:focus{border-color:var(--green);}
+.filter-select{
+  padding:10px 14px;border:1.5px solid var(--green-border);border-radius:var(--radius);
+  font-size:13px;font-family:'Inter',sans-serif;background:#fff;color:var(--text-mid);
+  outline:none;cursor:pointer;
+}
+
+/* ─── MODAL ─── */
+.overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,0.32);z-index:300;
+  align-items:center;justify-content:center;padding:20px;
+}
+.overlay.open{display:flex;}
+.modal{
+  background:#fff;border-radius:var(--radius-xl);width:600px;
+  max-width:100%;max-height:92vh;overflow-y:auto;
+  box-shadow:0 28px 70px rgba(0,80,50,0.22);
+}
+.modal-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:24px 28px 0;position:sticky;top:0;background:#fff;
+  border-bottom:1px solid var(--green-light);margin-bottom:0;
+  padding-bottom:18px;
+}
+.modal-hdr-left h3{font-size:17px;font-weight:700;color:var(--text);}
+.modal-hdr-left p{font-size:12.5px;color:var(--text-soft);margin-top:3px;}
+.btn-close{
+  width:32px;height:32px;border:none;background:var(--green-light);
+  border-radius:8px;cursor:pointer;color:var(--text-mid);
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+.btn-close:hover{background:var(--red-bg);color:var(--red);}
+.modal-body{padding:22px 28px 28px;}
+.m-section{font-size:11px;font-weight:700;color:var(--text-hint);letter-spacing:1px;text-transform:uppercase;margin:20px 0 12px;display:flex;align-items:center;gap:8px;}
+.m-section::after{content:'';flex:1;height:1px;background:var(--green-light);}
+.m-section:first-child{margin-top:0;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:12.5px;font-weight:600;color:var(--text-mid);margin-bottom:6px;}
+.fg input,.fg select,.fg textarea{
+  width:100%;padding:10px 13px;
+  border:1.5px solid var(--green-border);border-radius:10px;
+  font-size:13px;font-family:'Inter',sans-serif;
+  background:var(--surface);color:var(--text);outline:none;transition:all .2s;
+}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--green);background:#fff;box-shadow:0 0 0 3px rgba(32,178,130,0.1);}
+.fg textarea{resize:vertical;min-height:72px;}
+.type-sel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.type-btn{
+  padding:14px 12px;border:2px solid var(--green-border);border-radius:var(--radius);
+  background:var(--surface);cursor:pointer;text-align:center;transition:all .2s;
+}
+.type-btn:hover{border-color:var(--green);background:var(--green-light);}
+.type-btn.sel-p{border-color:var(--blue);background:var(--blue-bg);}
+.type-btn.sel-r{border-color:var(--amber);background:var(--amber-bg);}
+.type-btn i{font-size:24px;display:block;margin-bottom:7px;color:var(--text-soft);}
+.type-btn.sel-p i,.type-btn.sel-p strong{color:var(--blue-text);}
+.type-btn.sel-r i,.type-btn.sel-r strong{color:var(--amber-text);}
+.type-btn strong{font-size:13px;font-weight:700;color:var(--text-mid);display:block;}
+.type-btn small{font-size:11px;color:var(--text-hint);}
+.btn-save{
+  width:100%;padding:14px;margin-top:6px;
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  color:#fff;border:none;border-radius:var(--radius);
+  font-size:14.5px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;
+  transition:all .2s;box-shadow:0 4px 14px rgba(13,138,94,0.25);
+}
+.btn-save:hover{opacity:.93;transform:translateY(-1px);}
+.btn-danger{
+  padding:9px 16px;background:var(--red-bg);color:var(--red-text);
+  border:1px solid #f5c5c5;border-radius:9px;
+  font-size:12.5px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;
+}
+.btn-danger:hover{background:#fde0e0;}
+.btn-sec{
+  padding:9px 16px;background:var(--green-light);color:var(--green-dark);
+  border:1px solid var(--green-border);border-radius:9px;
+  font-size:12.5px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;
+}
+
+/* ─── EMPTY STATE ─── */
+.empty{text-align:center;padding:48px 20px;color:var(--text-hint);}
+.empty i{font-size:52px;display:block;margin-bottom:14px;opacity:.6;}
+.empty p{font-size:14px;}
+
+/* ─── TOAST ─── */
+.toast{
+  position:fixed;bottom:28px;right:28px;z-index:9999;
+  background:var(--green-dark);color:#fff;padding:14px 20px;
+  border-radius:var(--radius);font-size:13.5px;font-weight:600;
+  box-shadow:0 8px 28px rgba(0,80,50,0.3);display:flex;align-items:center;gap:10px;
+  animation:slideUp .25s ease;
+}
+.toast.err{background:#a32d2d;}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+/* ─── DETAIL MODAL ─── */
+.det-row{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--green-light);}
+.det-row:last-child{border-bottom:none;}
+.det-lbl{font-size:12px;font-weight:600;color:var(--text-hint);min-width:140px;}
+.det-val{font-size:13px;color:var(--text-mid);font-weight:500;}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);}
+  .main{margin-left:0;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ LOGIN ══════════════════ -->
+<div id="loginScreen">
+  <i class="ti ti-calendar-event login-bg-icon i1"></i>
+  <i class="ti ti-notes login-bg-icon i2"></i>
+  <i class="ti ti-clock-hour-9 login-bg-icon i3"></i>
+  <div class="login-box">
+    <div class="login-brand">
+      <div class="login-icon"><i class="ti ti-calendar-event"></i></div>
+      <h1>Agendamento</h1>
+      <p>Sistema de gestão do consultório</p>
+    </div>
+    <div class="login-divider"><hr><span>acesso restrito</span><hr></div>
+    <div class="login-error" id="loginErr">
+      <i class="ti ti-alert-circle" style="margin-right:6px"></i>Usuário ou senha incorretos.
+    </div>
+    <div class="f-group">
+      <label>Usuário</label>
+      <div class="f-wrap">
+        <i class="ti ti-user"></i>
+        <input type="text" id="lUser" placeholder="Digite seu usuário" autocomplete="username">
+      </div>
+    </div>
+    <div class="f-group">
+      <label>Senha</label>
+      <div class="f-wrap">
+        <i class="ti ti-lock"></i>
+        <input type="password" id="lPass" placeholder="Digite sua senha" autocomplete="current-password">
+      </div>
+    </div>
+    <button class="btn-login" onclick="doLogin()">
+      <i class="ti ti-login" style="margin-right:8px;vertical-align:-2px"></i>Entrar no sistema
+    </button>
+    <div class="login-footer">© 2025 Agendamento — Todos os direitos reservados</div>
+  </div>
+</div>
+
+<!-- ══════════════════ APP ══════════════════ -->
+<div id="appWrap">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-header">
+      <div class="sb-logo">
+        <div class="sb-logo-icon"><i class="ti ti-calendar-event"></i></div>
+        <div class="sb-logo-text">
+          <h2>Agendamento</h2>
+          <span>Gestão de Consultório</span>
+        </div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section">Principal</div>
+      <button class="nav-item active" onclick="showPage('dashboard',this)">
+        <i class="ti ti-layout-dashboard"></i>Dashboard
+      </button>
+      <button class="nav-item" onclick="showPage('calendar',this)">
+        <i class="ti ti-calendar"></i>Calendário
+      </button>
+      <div class="sb-section">Gestão</div>
+      <button class="nav-item" onclick="showPage('clients',this)">
+        <i class="ti ti-users"></i>Clientes / Pacientes
+      </button>
+      <button class="nav-item" onclick="showPage('appointments',this)">
+        <i class="ti ti-list-details"></i>Agendamentos
+      </button>
+      <button class="nav-item" onclick="showPage('reports',this)">
+        <i class="ti ti-chart-bar"></i>Relatórios
+      </button>
+    </nav>
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar">AD</div>
+        <div class="sb-user-info">
+          <p>Administrador</p>
+          <span>admin · acesso total</span>
+        </div>
+        <button class="btn-logout" onclick="doLogout()" title="Sair">
+          <i class="ti ti-logout"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h2>Dashboard</h2>
+          <p id="dashDate">Carregando...</p>
+        </div>
+        <button class="btn-primary" onclick="openNewAppt()">
+          <i class="ti ti-plus"></i>Novo agendamento
+        </button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon-wrap"><i class="ti ti-calendar-check"></i></div>
+          <div class="stat-num" id="sToday">0</div>
+          <div class="stat-label">Agendamentos hoje</div>
+          <div class="stat-sub">consultas do dia</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon-wrap blue"><i class="ti ti-users"></i></div>
+          <div class="stat-num" id="sTotal">0</div>
+          <div class="stat-label">Total de pacientes</div>
+          <div class="stat-sub">cadastrados no sistema</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-icon-wrap amber"><i class="ti ti-user-plus"></i></div>
+          <div class="stat-num" id="sPrimeira">0</div>
+          <div class="stat-label">Primeiras consultas</div>
+          <div class="stat-sub">novos pacientes</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon-wrap purple"><i class="ti ti-refresh"></i></div>
+          <div class="stat-num" id="sRetorno">0</div>
+          <div class="stat-label">Retornos</div>
+          <div class="stat-sub">consultas de retorno</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+        <!-- Agendamentos de hoje -->
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="ti ti-clock"></i>Agendamentos de hoje</h3>
+            <button class="btn-sec" onclick="openNewAppt()"><i class="ti ti-plus" style="margin-right:4px"></i>Novo</button>
+          </div>
+          <div class="card-body" id="dashToday" style="min-height:120px;"></div>
+        </div>
+        <!-- Últimos cadastros -->
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="ti ti-user-check"></i>Últimos pacientes cadastrados</h3>
+          </div>
+          <div class="card-body" id="dashRecent" style="min-height:120px;"></div>
+        </div>
+      </div>
+
+      <!-- Resumo por convênio -->
+      <div class="card" style="margin-top:18px;">
+        <div class="card-header"><h3><i class="ti ti-shield-check"></i>Pacientes por convênio</h3></div>
+        <div class="card-body tbl-wrap" id="dashConvenio"></div>
+      </div>
+
+      <!-- Evolução de clientes -->
+      <div class="card" style="margin-top:18px;">
+        <div class="card-header">
+          <h3><i class="ti ti-chart-line"></i>Evolução de clientes (12 meses)</h3>
+        </div>
+        <div class="card-body chart-wrap">
+          <canvas id="clientsChart" width="900" height="300"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CALENDÁRIO ── -->
+    <div class="page" id="page-calendar">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h2>Calendário</h2>
+          <p>Visualize todos os agendamentos por data</p>
+        </div>
+        <button class="btn-primary" onclick="openNewAppt()"><i class="ti ti-plus"></i>Novo agendamento</button>
+      </div>
+      <div class="card">
+        <div class="cal-topbar">
+          <div class="cal-nav">
+            <button class="btn-nav" onclick="changeMonth(-1)"><i class="ti ti-chevron-left"></i></button>
+            <h3 id="calTitle"></h3>
+            <button class="btn-nav" onclick="changeMonth(1)"><i class="ti ti-chevron-right"></i></button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-size:12px;color:var(--text-hint);">
+              <span class="badge badge-blue" style="margin-right:4px">●</span>1ª consulta
+              <span class="badge badge-amber" style="margin:0 4px">●</span>Retorno
+            </span>
+            <button class="btn-today" onclick="goToday()">Hoje</button>
+          </div>
+        </div>
+        <div class="cal-grid-head" id="calHead"></div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="card day-panel" id="dayPanel" style="display:none;margin-top:18px;">
+        <div class="card-header">
+          <h3 id="dayPanelTitle"><i class="ti ti-calendar"></i>Agendamentos do dia</h3>
+          <button class="btn-primary" style="font-size:12px;padding:8px 14px;" onclick="openNewAppt()"><i class="ti ti-plus"></i>Agendar</button>
+        </div>
+        <div class="card-body" id="dayPanelList"></div>
+      </div>
+    </div>
+
+    <!-- ── CLIENTES ── -->
+    <div class="page" id="page-clients">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h2>Clientes / Pacientes</h2>
+          <p id="clientCount">0 pacientes cadastrados</p>
+        </div>
+        <button class="btn-primary" onclick="openNewAppt()"><i class="ti ti-plus"></i>Novo agendamento</button>
+      </div>
+      <div class="search-row">
+        <div class="search-wrap">
+          <i class="ti ti-search"></i>
+          <input type="text" placeholder="Buscar por nome, CPF ou convênio..." oninput="filterClients(this.value)" id="clientSearch">
+        </div>
+        <select class="filter-select" id="clientFilter" onchange="filterClients(document.getElementById('clientSearch').value)">
+          <option value="">Todos os tipos</option>
+          <option value="primeira">Primeira consulta</option>
+          <option value="retorno">Retorno</option>
+        </select>
+      </div>
+      <div class="clients-grid" id="clientsGrid"></div>
+    </div>
+
+    <!-- ── AGENDAMENTOS ── -->
+    <div class="page" id="page-appointments">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h2>Todos os agendamentos</h2>
+          <p id="apptCount">Carregando...</p>
+        </div>
+        <button class="btn-primary" onclick="openNewAppt()"><i class="ti ti-plus"></i>Novo agendamento</button>
+      </div>
+      <div class="search-row">
+        <div class="search-wrap">
+          <i class="ti ti-search"></i>
+          <input type="text" placeholder="Buscar paciente..." oninput="filterAppts(this.value)" id="apptSearch">
+        </div>
+        <select class="filter-select" id="apptFilter" onchange="filterAppts(document.getElementById('apptSearch').value)">
+          <option value="">Todos</option>
+          <option value="primeira">Primeira consulta</option>
+          <option value="retorno">Retorno</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table id="apptTable">
+            <thead>
+              <tr>
+                <th>Paciente</th>
+                <th>CPF</th>
+                <th>Data nasc.</th>
+                <th>Data / Horário</th>
+                <th>Tipo</th>
+                <th>Convênio / Plano</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="apptTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RELATÓRIOS ── -->
+    <div class="page" id="page-reports">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h2>Relatórios de clientes</h2>
+          <p>Painel em tempo real com evolução e desempenho</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon-wrap"><i class="ti ti-users"></i></div>
+          <div class="stat-num" id="rTotal">0</div>
+          <div class="stat-label">Total de clientes</div>
+          <div class="stat-sub">base cadastrada</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon-wrap blue"><i class="ti ti-user-plus"></i></div>
+          <div class="stat-num" id="rMes">0</div>
+          <div class="stat-label">Novos no mês</div>
+          <div class="stat-sub">crescimento mensal</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-icon-wrap amber"><i class="ti ti-stethoscope"></i></div>
+          <div class="stat-num" id="rPrimeira">0</div>
+          <div class="stat-label">Primeira consulta</div>
+          <div class="stat-sub">novos atendimentos</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon-wrap purple"><i class="ti ti-refresh"></i></div>
+          <div class="stat-num" id="rRetorno">0</div>
+          <div class="stat-label">Retornos</div>
+          <div class="stat-sub">fidelização</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <h3><i class="ti ti-chart-line"></i>Evolução mensal de clientes</h3>
+        </div>
+        <div class="card-body chart-wrap">
+          <canvas id="reportsChart" width="900" height="300"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3><i class="ti ti-building-hospital"></i>Desempenho por convênio</h3>
+        </div>
+        <div class="card-body tbl-wrap" id="reportsConvenio"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══════════════════ MODAL AGENDAMENTO ══════════════════ -->
+<div class="overlay" id="apptOverlay">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-hdr-left">
+        <h3 id="modalTitle">Novo agendamento</h3>
+        <p id="modalSub">Preencha os dados completos do paciente</p>
+      </div>
+      <button class="btn-close" onclick="closeModal('apptOverlay')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+
+      <div class="m-section">Tipo de consulta</div>
+      <div class="type-sel">
+        <div class="type-btn sel-p" id="tp-p" onclick="selTipo('primeira')">
+          <i class="ti ti-user-plus"></i>
+          <strong>Primeira vez</strong>
+          <small>Novo paciente no consultório</small>
+        </div>
+        <div class="type-btn" id="tp-r" onclick="selTipo('retorno')">
+          <i class="ti ti-refresh"></i>
+          <strong>Retorno</strong>
+          <small>Paciente já atendido antes</small>
+        </div>
+      </div>
+
+      <div class="m-section">Dados pessoais do paciente</div>
+      <div class="fg">
+        <label>Nome completo *</label>
+        <input type="text" id="fNome" placeholder="Nome completo do paciente">
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label>CPF *</label>
+          <input type="text" id="fCpf" placeholder="000.000.000-00" maxlength="14" oninput="maskCpf(this)">
+        </div>
+        <div class="fg">
+          <label>Data de nascimento *</label>
+          <input type="date" id="fNasc">
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label>Telefone / WhatsApp</label>
+          <input type="text" id="fTel" placeholder="(00) 00000-0000" maxlength="15" oninput="maskTel(this)">
+        </div>
+        <div class="fg">
+          <label>E-mail</label>
+          <input type="email" id="fEmail" placeholder="paciente@email.com">
+        </div>
+      </div>
+
+      <div class="m-section">Convênio / Plano de saúde</div>
+      <div class="fg">
+        <label>Convênio ou plano que utiliza</label>
+        <input type="text" id="fConvenio" placeholder="Ex: Unimed, Bradesco Saúde, Amil, Particular...">
+      </div>
+      <div class="fg">
+        <label>Número da carteirinha</label>
+        <input type="text" id="fCarteirinha" placeholder="Número da carteirinha do plano (opcional)">
+      </div>
+
+      <div class="m-section">Data e horário da consulta</div>
+      <div class="frow">
+        <div class="fg">
+          <label>Data da consulta *</label>
+          <input type="date" id="fData">
+        </div>
+        <div class="fg">
+          <label>Horário *</label>
+          <input type="time" id="fHora">
+        </div>
+      </div>
+
+      <div class="m-section">Observações</div>
+      <div class="fg">
+        <label>Informações adicionais</label>
+        <textarea id="fObs" placeholder="Observações sobre o paciente, queixa principal, histórico relevante..."></textarea>
+      </div>
+
+      <button class="btn-save" onclick="saveAppt()">
+        <i class="ti ti-check" style="margin-right:8px;vertical-align:-2px"></i>Confirmar agendamento
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ MODAL DETALHE ══════════════════ -->
+<div class="overlay" id="detOverlay">
+  <div class="modal" style="width:480px;">
+    <div class="modal-hdr">
+      <div class="modal-hdr-left">
+        <h3>Detalhes do agendamento</h3>
+        <p id="detSubtitle">Informações completas do paciente</p>
+      </div>
+      <button class="btn-close" onclick="closeModal('detOverlay')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body" id="detBody"></div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───
+const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const WDAYS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const WEEKDAYS_FULL=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+let NOW=new Date();
+let curYear=NOW.getFullYear(),curMonth=NOW.getMonth();
+let tipo='primeira';
+let data=[];
+let editId=null;
+
+// ─── DATABASE (IndexedDB) ───
+const DB_NAME='agendamento_db';
+const DB_VERSION=1;
+const STORE_NAME='agendamentos';
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open(DB_NAME,DB_VERSION);
+    req.onupgradeneeded=e=>{
+      const db=e.target.result;
+      if(!db.objectStoreNames.contains(STORE_NAME)){
+        db.createObjectStore(STORE_NAME,{keyPath:'id'});
+      }
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function dbGetAll(){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE_NAME,'readonly');
+    const st=tx.objectStore(STORE_NAME);
+    const req=st.getAll();
+    req.onsuccess=()=>resolve(req.result||[]);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function dbPut(rec){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE_NAME,'readwrite');
+    tx.objectStore(STORE_NAME).put(rec);
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+async function dbDelete(id){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE_NAME,'readwrite');
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+async function loadData(){
+  try{
+    data=await dbGetAll();
+  }catch(e){
+    console.error('Erro ao carregar dados do banco:',e);
+    data=[];
+    toast('Erro ao carregar dados do banco local.','err');
+  }
+}
+
+// ─── MASKS ───
+function maskCpf(el){
+  let v=el.value.replace(/\D/g,'').slice(0,11);
+  if(v.length>9)v=v.replace(/^(\d{3})(\d{3})(\d{3})(\d{0,2})/,'$1.$2.$3-$4');
+  else if(v.length>6)v=v.replace(/^(\d{3})(\d{3})(\d{0,3})/,'$1.$2.$3');
+  else if(v.length>3)v=v.replace(/^(\d{3})(\d{0,3})/,'$1.$2');
+  el.value=v;
+}
+function maskTel(el){
+  let v=el.value.replace(/\D/g,'').slice(0,11);
+  if(v.length>10)v=v.replace(/^(\d{2})(\d{5})(\d{4})/,'($1) $2-$3');
+  else if(v.length>6)v=v.replace(/^(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3');
+  else if(v.length>2)v=v.replace(/^(\d{2})(\d{0,5})/,'($1) $2');
+  el.value=v;
+}
+function fmtDate(d){if(!d)return'—';const[y,m,dd]=d.split('-');return`${dd}/${m}/${y}`;}
+function fmtNasc(d){
+  if(!d)return'—';
+  const[y,m,dd]=d.split('-');
+  const age=Math.floor((new Date()-new Date(d))/31557600000);
+  return`${dd}/${m}/${y} (${age} anos)`;
+}
+function initials(n){return n.split(' ').filter(w=>w).slice(0,2).map(w=>w[0].toUpperCase()).join('');}
+function avatarColor(n){const colors=['#20b282','#5b74e8','#f08c20','#7f77dd','#e24b4a','#0d8a5e'];let h=0;for(let c of n)h+=c.charCodeAt(0);return colors[h%colors.length];}
+
+// ─── AUTH (modo estático para GitHub Pages) ───
+const LOCAL_USERS = [
+  { username:'admin', password:'Jon@2356', displayName:'Administrador', role:'admin · acesso total' },
+  { username:'Dirce', password:'1234', displayName:'Dirce', role:'usuário · acesso padrão' }
+];
+const SESSION_KEY='agendamento_session_user';
+
+function getUserByCredentials(username,password){
+  return LOCAL_USERS.find(u=>u.username===username && u.password===password) || null;
+}
+function setSidebarUser(user){
+  const avatar=document.querySelector('.sb-avatar');
+  const name=document.querySelector('.sb-user-info p');
+  const role=document.querySelector('.sb-user-info span');
+  if(!avatar || !name || !role) return;
+  avatar.textContent = initials(user.displayName || user.username).slice(0,2);
+  name.textContent = user.displayName || user.username;
+  role.textContent = user.role || 'acesso liberado';
+}
+function openAppWithUser(user){
+  localStorage.setItem(SESSION_KEY, JSON.stringify({
+    username:user.username,
+    displayName:user.displayName,
+    role:user.role
+  }));
+  setSidebarUser(user);
+  document.getElementById('loginErr').style.display='none';
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appWrap').style.display='block';
+  initApp();
+}
+function tryRestoreSession(){
+  const raw=localStorage.getItem(SESSION_KEY);
+  if(!raw) return false;
+  try{
+    const sessionUser=JSON.parse(raw);
+    if(!sessionUser || !sessionUser.username) return false;
+    setSidebarUser(sessionUser);
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('appWrap').style.display='block';
+    initApp();
+    return true;
+  }catch(e){
+    localStorage.removeItem(SESSION_KEY);
+    return false;
+  }
+}
+async function doLogin(){
+  const u=document.getElementById('lUser').value.trim();
+  const p=document.getElementById('lPass').value;
+  const errEl=document.getElementById('loginErr');
+
+  if(!u || !p){
+    errEl.innerHTML='<i class="ti ti-alert-circle" style="margin-right:6px"></i>Informe usuário e senha.';
+    errEl.style.display='block';
+    return;
+  }
+
+  const user=getUserByCredentials(u,p);
+  if(!user){
+    errEl.innerHTML='<i class="ti ti-alert-circle" style="margin-right:6px"></i>Usuário ou senha incorretos.';
+    errEl.style.display='block';
+    document.getElementById('lPass').value='';
+    document.getElementById('lPass').focus();
+    return;
+  }
+
+  openAppWithUser(user);
+}
+function doLogout(){
+  localStorage.removeItem(SESSION_KEY);
+  document.getElementById('appWrap').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('lUser').value='';
+  document.getElementById('lPass').value='';
+  document.getElementById('loginErr').style.display='none';
+}
+document.getElementById('lPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('lUser').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('lPass').focus();});
+
+// ─── INIT ───
+async function initApp(){
+  const d=NOW;
+  document.getElementById('dashDate').textContent=
+    `${WEEKDAYS_FULL[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()].toLowerCase()} de ${d.getFullYear()}`;
+  // default date
+  document.getElementById('fData').value=d.toISOString().split('T')[0];
+  await loadData();
+  renderDashboard();
+  renderCalendar();
+}
+
+// ─── NAVIGATION ───
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  if(id==='calendar')renderCalendar();
+  if(id==='clients')renderClients();
+  if(id==='appointments')renderAppts();
+  if(id==='dashboard')renderDashboard();
+  if(id==='reports')renderReports();
+}
+
+// ─── MODAL ───
+function openNewAppt(){
+  editId=null;
+  tipo='primeira';
+  selTipo('primeira');
+  ['fNome','fCpf','fTel','fEmail','fConvenio','fCarteirinha','fObs'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fNasc').value='';
+  document.getElementById('fHora').value='';
+  document.getElementById('fData').value=NOW.toISOString().split('T')[0];
+  document.getElementById('modalTitle').textContent='Novo agendamento';
+  document.getElementById('modalSub').textContent='Preencha os dados completos do paciente';
+  document.getElementById('apptOverlay').classList.add('open');
+  document.getElementById('fNome').focus();
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.getElementById('apptOverlay').addEventListener('click',function(e){if(e.target===this)closeModal('apptOverlay');});
+document.getElementById('detOverlay').addEventListener('click',function(e){if(e.target===this)closeModal('detOverlay');});
+
+function selTipo(t){
+  tipo=t;
+  document.getElementById('tp-p').className='type-btn'+(t==='primeira'?' sel-p':'');
+  document.getElementById('tp-r').className='type-btn'+(t==='retorno'?' sel-r':'');
+}
+
+async function saveAppt(){
+  const nome=document.getElementById('fNome').value.trim();
+  const cpf=document.getElementById('fCpf').value.trim();
+  const nasc=document.getElementById('fNasc').value;
+  const dt=document.getElementById('fData').value;
+  const hr=document.getElementById('fHora').value;
+  if(!nome){toast('Informe o nome do paciente.','err');return;}
+  if(!cpf){toast('Informe o CPF do paciente.','err');return;}
+  if(!nasc){toast('Informe a data de nascimento.','err');return;}
+  if(!dt){toast('Informe a data da consulta.','err');return;}
+  if(!hr){toast('Informe o horário da consulta.','err');return;}
+
+  const rec={
+    id:editId||Date.now(),
+    nome,cpf,nasc,
+    tel:document.getElementById('fTel').value,
+    email:document.getElementById('fEmail').value,
+    convenio:document.getElementById('fConvenio').value,
+    carteirinha:document.getElementById('fCarteirinha').value,
+    data:dt,hora:hr,
+    obs:document.getElementById('fObs').value,
+    tipo,
+    criadoEm:editId?undefined:new Date().toISOString()
+  };
+  if(editId){
+    const i=data.findIndex(x=>x.id===editId);
+    if(i>=0)data[i]={...data[i],...rec,criadoEm:data[i].criadoEm};
+  } else {
+    data.push(rec);
+  }
+
+  try{
+    const saved=editId ? data.find(x=>x.id===editId) : rec;
+    await dbPut(saved);
+    await loadData();
+    closeModal('apptOverlay');
+    renderDashboard();renderCalendar();renderClients();renderAppts();
+    toast(editId?'Agendamento atualizado!':'Agendamento confirmado!');
+    editId=null;
+  }catch(e){
+    console.error('Erro ao salvar no banco:',e);
+    toast('Erro ao salvar no banco local.','err');
+  }
+}
+
+async function delAppt(id){
+  if(!confirm('Deseja excluir este agendamento?'))return;
+  try{
+    await dbDelete(id);
+    await loadData();
+    renderDashboard();renderCalendar();renderClients();renderAppts();
+    toast('Agendamento removido.');
+  }catch(e){
+    console.error('Erro ao excluir agendamento:',e);
+    toast('Erro ao excluir agendamento.','err');
+  }
+}
+
+async function delCliente(id){
+  if(!confirm('Deseja excluir este cliente do agendamento?'))return;
+  try{
+    await dbDelete(id);
+    await loadData();
+    renderDashboard();renderCalendar();renderClients();renderAppts();
+    toast('Cliente excluído com sucesso.');
+  }catch(e){
+    console.error('Erro ao excluir cliente:',e);
+    toast('Erro ao excluir cliente.','err');
+  }
+}
+
+function openDetail(id){
+  const a=data.find(x=>x.id===id);if(!a)return;
+  const colors=a.tipo==='primeira'?[a.tipo,'var(--blue)']:['retorno','var(--amber)'];
+  const bod=document.getElementById('detBody');
+  const age=a.nasc?Math.floor((new Date()-new Date(a.nasc))/31557600000):null;
+  bod.innerHTML=`
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding:14px;background:var(--green-pale);border-radius:var(--radius);">
+      <div style="width:52px;height:52px;border-radius:50%;background:${avatarColor(a.nome)};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;flex-shrink:0;">${initials(a.nome)}</div>
+      <div>
+        <div style="font-size:16px;font-weight:700;color:var(--text);">${a.nome}</div>
+        <span class="badge ${a.tipo==='primeira'?'badge-blue':'badge-amber'}" style="margin-top:5px">${a.tipo==='primeira'?'Primeira consulta':'Retorno'}</span>
+      </div>
+    </div>
+    <div class="det-row"><span class="det-lbl">CPF</span><span class="det-val">${a.cpf||'—'}</span></div>
+    <div class="det-row"><span class="det-lbl">Data de nascimento</span><span class="det-val">${fmtNasc(a.nasc)}</span></div>
+    <div class="det-row"><span class="det-lbl">Telefone</span><span class="det-val">${a.tel||'—'}</span></div>
+    <div class="det-row"><span class="det-lbl">E-mail</span><span class="det-val">${a.email||'—'}</span></div>
+    <div class="det-row"><span class="det-lbl">Convênio / Plano</span><span class="det-val">${a.convenio||'Particular'}</span></div>
+    <div class="det-row"><span class="det-lbl">Nº Carteirinha</span><span class="det-val">${a.carteirinha||'—'}</span></div>
+    <div class="det-row"><span class="det-lbl">Data da consulta</span><span class="det-val">${fmtDate(a.data)}</span></div>
+    <div class="det-row"><span class="det-lbl">Horário</span><span class="det-val">${a.hora}</span></div>
+    ${a.obs?`<div class="det-row"><span class="det-lbl">Observações</span><span class="det-val">${a.obs}</span></div>`:''}
+    <div style="display:flex;gap:10px;margin-top:20px;">
+      <button class="btn-danger" onclick="delAppt(${id});closeModal('detOverlay')"><i class="ti ti-trash" style="margin-right:5px"></i>Excluir</button>
+    </div>
+  `;
+  document.getElementById('detSubtitle').textContent=`Agendamento em ${fmtDate(a.data)} às ${a.hora}`;
+  document.getElementById('detOverlay').classList.add('open');
+}
+
+// ─── DASHBOARD ───
+function renderDashboard(){
+  const todayStr=NOW.toISOString().split('T')[0];
+  const todayAppts=data.filter(a=>a.data===todayStr).sort((a,b)=>a.hora.localeCompare(b.hora));
+  document.getElementById('sToday').textContent=todayAppts.length;
+  document.getElementById('sTotal').textContent=data.length;
+  document.getElementById('sPrimeira').textContent=data.filter(a=>a.tipo==='primeira').length;
+  document.getElementById('sRetorno').textContent=data.filter(a=>a.tipo==='retorno').length;
+
+  // Today list
+  const tEl=document.getElementById('dashToday');
+  if(todayAppts.length===0){tEl.innerHTML='<div class="empty"><i class="ti ti-calendar-off"></i><p>Nenhum agendamento hoje</p></div>';}
+  else tEl.innerHTML=todayAppts.map(a=>apptRowHtml(a)).join('');
+
+  // Recent
+  const recent=[...data].sort((a,b)=>b.id-a.id).slice(0,5);
+  const rEl=document.getElementById('dashRecent');
+  if(recent.length===0){rEl.innerHTML='<div class="empty"><i class="ti ti-users-off"></i><p>Nenhum paciente cadastrado</p></div>';}
+  else rEl.innerHTML=recent.map(a=>`
+    <div class="appt-row" onclick="openDetail(${a.id})">
+      <div class="appt-av" style="background:${avatarColor(a.nome)}">${initials(a.nome)}</div>
+      <div class="appt-info"><p>${a.nome}</p><small>${fmtDate(a.data)} · ${a.convenio||'Particular'}</small></div>
+      <span class="badge ${a.tipo==='primeira'?'badge-blue':'badge-amber'}">${a.tipo==='primeira'?'1ª consulta':'Retorno'}</span>
+    </div>`).join('');
+
+  // Convenios
+  const map={};
+  data.forEach(a=>{const k=a.convenio||'Particular';map[k]=(map[k]||0)+1;});
+  const sorted=Object.entries(map).sort((a,b)=>b[1]-a[1]);
+  const cEl=document.getElementById('dashConvenio');
+  if(sorted.length===0){cEl.innerHTML='<div class="empty"><i class="ti ti-shield-off"></i><p>Nenhum dado ainda</p></div>';}
+  else cEl.innerHTML=`<table><thead><tr><th>Convênio / Plano</th><th>Pacientes</th><th>Participação</th></tr></thead><tbody>
+    ${sorted.map(([k,v])=>`<tr>
+      <td class="td-name"><i class="ti ti-shield-check" style="color:var(--green);margin-right:6px;vertical-align:-2px"></i>${k}</td>
+      <td><span class="badge badge-green">${v}</span></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="flex:1;height:6px;background:var(--green-light);border-radius:4px;min-width:80px;">
+            <div style="height:6px;background:var(--green);border-radius:4px;width:${Math.round(v/data.length*100)}%"></div>
+          </div>
+          <span style="font-size:12px;color:var(--text-soft);min-width:32px">${Math.round(v/data.length*100)}%</span>
+        </div>
+      </td>
+    </tr>`).join('')}
+  </tbody></table>`;
+
+  renderClientsEvolutionChart();
+}
+
+function renderClientsEvolutionChart(canvasId='clientsChart'){
+  const canvas=document.getElementById(canvasId);
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+
+  const labels=[];
+  const counts=[];
+  const now=new Date();
+  for(let i=11;i>=0;i--){
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    const y=d.getFullYear();
+    const m=String(d.getMonth()+1).padStart(2,'0');
+    labels.push(`${m}/${String(y).slice(-2)}`);
+    counts.push(0);
+  }
+
+  data.forEach(a=>{
+    const sourceDate=a.criadoEm ? new Date(a.criadoEm) : (a.data ? new Date(`${a.data}T00:00:00`) : null);
+    if(!sourceDate || isNaN(sourceDate)) return;
+    const idx=((sourceDate.getFullYear()-now.getFullYear())*12)+(sourceDate.getMonth()-now.getMonth())+11;
+    if(idx>=0 && idx<12) counts[idx]++;
+  });
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  const w=canvas.width, h=canvas.height;
+  const pad={top:24,right:20,bottom:42,left:36};
+  const chartW=w-pad.left-pad.right;
+  const chartH=h-pad.top-pad.bottom;
+  const max=Math.max(1,...counts);
+
+  ctx.strokeStyle='#d4ede4';
+  ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=pad.top+(chartH/4)*i;
+    ctx.beginPath();
+    ctx.moveTo(pad.left,y);
+    ctx.lineTo(w-pad.right,y);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle='#20b282';
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  counts.forEach((v,i)=>{
+    const x=pad.left+(chartW/(counts.length-1))*i;
+    const y=pad.top+chartH-((v/max)*chartH);
+    if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+
+  counts.forEach((v,i)=>{
+    const x=pad.left+(chartW/(counts.length-1))*i;
+    const y=pad.top+chartH-((v/max)*chartH);
+    ctx.fillStyle='#ffffff';
+    ctx.strokeStyle='#0d8a5e';
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+
+    if(i%2===0){
+      ctx.fillStyle='#6b9e8a';
+      ctx.font='11px Inter, sans-serif';
+      ctx.textAlign='center';
+      ctx.fillText(labels[i],x,h-16);
+    }
+  });
+}
+
+function apptRowHtml(a){
+  return`<div class="appt-row" onclick="openDetail(${a.id})">
+    <div class="appt-time">${a.hora}</div>
+    <div class="appt-av" style="background:${avatarColor(a.nome)}">${initials(a.nome)}</div>
+    <div class="appt-info"><p>${a.nome}</p><small>${a.cpf||'CPF não informado'} · ${a.convenio||'Particular'}</small></div>
+    <span class="badge appt-badge ${a.tipo==='primeira'?'badge-blue':'badge-amber'}">${a.tipo==='primeira'?'1ª consulta':'Retorno'}</span>
+  </div>`;
+}
+
+// ─── CALENDAR ───
+function renderCalendar(){
+  // Head
+  const head=document.getElementById('calHead');
+  head.innerHTML=WDAYS.map(d=>`<div class="cal-day-lbl">${d}</div>`).join('');
+  document.getElementById('calTitle').textContent=`${MONTHS[curMonth]} ${curYear}`;
+  const grid=document.getElementById('calGrid');
+  grid.innerHTML='';
+  const first=new Date(curYear,curMonth,1).getDay();
+  const dim=new Date(curYear,curMonth+1,0).getDate();
+  const prev=new Date(curYear,curMonth,0).getDate();
+  const total=Math.ceil((first+dim)/7)*7;
+  for(let i=0;i<total;i++){
+    let day,m,y,other=false;
+    if(i<first){day=prev-first+i+1;m=curMonth-1;y=curYear;other=true;}
+    else if(i>=first+dim){day=i-first-dim+1;m=curMonth+1;y=curYear;other=true;}
+    else{day=i-first+1;m=curMonth;y=curYear;}
+    if(m<0){m=11;y--;}if(m>11){m=0;y++;}
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const isToday=day===NOW.getDate()&&m===NOW.getMonth()&&y===NOW.getFullYear();
+    const cell=document.createElement('div');
+    cell.className='cal-cell'+(other?' other-month':'')+(isToday?' is-today':'');
+    const dn=document.createElement('div');dn.className='day-n';dn.textContent=day;cell.appendChild(dn);
+    const dayA=data.filter(a=>a.data===ds).sort((a,b)=>a.hora.localeCompare(b.hora));
+    dayA.slice(0,3).forEach(a=>{
+      const ev=document.createElement('div');
+      ev.className='cal-ev tipo-'+a.tipo;
+      ev.textContent=`${a.hora} ${a.nome.split(' ')[0]}`;
+      ev.title=a.nome;
+      cell.appendChild(ev);
+    });
+    if(dayA.length>3){const more=document.createElement('div');more.className='cal-more';more.textContent=`+${dayA.length-3} mais`;cell.appendChild(more);}
+    cell.addEventListener('click',()=>showDayPanel(ds,day,m,y));
+    grid.appendChild(cell);
+  }
+}
+
+function showDayPanel(ds,day,m,y){
+  const panel=document.getElementById('dayPanel');
+  const title=document.getElementById('dayPanelTitle');
+  const list=document.getElementById('dayPanelList');
+  const appts=data.filter(a=>a.data===ds).sort((a,b)=>a.hora.localeCompare(b.hora));
+  title.innerHTML=`<i class="ti ti-calendar"></i>${day} de ${MONTHS[m]} de ${y}`;
+  list.innerHTML=appts.length?appts.map(a=>apptRowHtml(a)).join('')
+    :`<div class="empty"><i class="ti ti-calendar-off"></i><p>Nenhum agendamento neste dia. <a href="#" onclick="openNewAppt()" style="color:var(--green)">Agendar</a></p></div>`;
+  panel.style.display='block';
+  panel.scrollIntoView({behavior:'smooth'});
+}
+
+function changeMonth(d){
+  curMonth+=d;
+  if(curMonth>11){curMonth=0;curYear++;}
+  if(curMonth<0){curMonth=11;curYear--;}
+  document.getElementById('dayPanel').style.display='none';
+  renderCalendar();
+}
+function goToday(){curMonth=NOW.getMonth();curYear=NOW.getFullYear();document.getElementById('dayPanel').style.display='none';renderCalendar();}
+
+// ─── CLIENTS ───
+function renderClients(filter='',tipo=''){
+  let list=[...data];
+  if(filter)list=list.filter(a=>a.nome.toLowerCase().includes(filter.toLowerCase())||
+    (a.cpf&&a.cpf.includes(filter))||(a.convenio&&a.convenio.toLowerCase().includes(filter.toLowerCase())));
+  if(tipo)list=list.filter(a=>a.tipo===tipo);
+  document.getElementById('clientCount').textContent=`${list.length} paciente${list.length!==1?'s':''} encontrado${list.length!==1?'s':''}`;
+  const grid=document.getElementById('clientsGrid');
+  if(list.length===0){grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><i class="ti ti-users-off"></i><p>Nenhum paciente encontrado</p></div>`;return;}
+  grid.innerHTML=list.map(a=>{
+    const age=a.nasc?Math.floor((new Date()-new Date(a.nasc))/31557600000):null;
+    return`<div class="client-card" onclick="openDetail(${a.id})">
+      <div class="cc-head">
+        <div class="cc-av" style="background:${avatarColor(a.nome)}">${initials(a.nome)}</div>
+        <div>
+          <div class="cc-name">${a.nome}</div>
+          <div class="cc-badge"><span class="badge ${a.tipo==='primeira'?'badge-blue':'badge-amber'}">${a.tipo==='primeira'?'Primeira consulta':'Retorno'}</span></div>
+        </div>
+      </div>
+      <div class="cc-fields">
+        <div class="cc-field"><i class="ti ti-id"></i>${a.cpf||'CPF não informado'}</div>
+        <div class="cc-field"><i class="ti ti-cake"></i>${age!==null?`${fmtDate(a.nasc)} · ${age} anos`:'Data de nasc. não informada'}</div>
+        <div class="cc-field"><i class="ti ti-phone"></i>${a.tel||'Telefone não informado'}</div>
+        <div class="cc-field"><i class="ti ti-calendar"></i>${fmtDate(a.data)} às ${a.hora}</div>
+        ${a.convenio?`<div class="cc-field"><i class="ti ti-shield-check"></i><span class="plan-pill">${a.convenio}</span></div>`:''}
+        ${a.obs?`<div class="cc-field"><i class="ti ti-note"></i><span style="font-size:11.5px;color:var(--text-hint)">${a.obs.substring(0,60)}${a.obs.length>60?'...':''}</span></div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterClients(v){
+  const tipo=document.getElementById('clientFilter').value;
+  renderClients(v,tipo);
+}
+
+// ─── APPOINTMENTS TABLE ───
+function renderAppts(filter='',tipo=''){
+  let list=[...data].sort((a,b)=>{
+    if(a.data!==b.data)return a.data.localeCompare(b.data);
+    return a.hora.localeCompare(b.hora);
+  });
+  if(filter)list=list.filter(a=>a.nome.toLowerCase().includes(filter.toLowerCase()));
+  if(tipo)list=list.filter(a=>a.tipo===tipo);
+  document.getElementById('apptCount').textContent=`${list.length} agendamento${list.length!==1?'s':''} encontrado${list.length!==1?'s':''}`;
+  const tbody=document.getElementById('apptTbody');
+  if(list.length===0){tbody.innerHTML=`<tr><td colspan="7"><div class="empty"><i class="ti ti-calendar-off"></i><p>Nenhum agendamento encontrado</p></div></td></tr>`;return;}
+  tbody.innerHTML=list.map(a=>`<tr>
+    <td>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="td-avatar" style="background:${avatarColor(a.nome)}">${initials(a.nome)}</div>
+        <div>
+          <div class="td-name">${a.nome}</div>
+          <div style="font-size:11px;color:var(--text-hint)">${a.email||''}</div>
+        </div>
+      </div>
+    </td>
+    <td>${a.cpf||'—'}</td>
+    <td>${a.nasc?fmtDate(a.nasc):'—'}</td>
+    <td><strong>${fmtDate(a.data)}</strong><br><span style="font-size:11px;color:var(--text-soft)">${a.hora}</span></td>
+    <td><span class="badge ${a.tipo==='primeira'?'badge-blue':'badge-amber'}">${a.tipo==='primeira'?'1ª consulta':'Retorno'}</span></td>
+    <td><span class="plan-pill">${a.convenio||'Particular'}</span></td>
+    <td>
+      <div style="display:flex;gap:6px">
+        <button class="btn-sec" style="padding:6px 10px;font-size:12px" onclick="openDetail(${a.id})"><i class="ti ti-eye"></i></button>
+        <button class="btn-danger" style="padding:6px 10px;font-size:12px" onclick="delCliente(${a.id})" title="Excluir cliente"><i class="ti ti-user-x"></i></button>
+        <button class="btn-danger" style="padding:6px 10px;font-size:12px" onclick="delAppt(${a.id})" title="Excluir agendamento"><i class="ti ti-trash"></i></button>
+      </div>
+    </td>
+  </tr>`).join('');
+}
+
+function filterAppts(v){
+  const tipo=document.getElementById('apptFilter').value;
+  renderAppts(v,tipo);
+}
+
+// ─── TOAST ───
+function toast(msg,type=''){
+  const t=document.createElement('div');
+  t.className='toast'+(type?' '+type:'');
+  t.innerHTML=`<i class="ti ti-${type==='err'?'alert-circle':'check'}"></i>${msg}`;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(12px)';t.style.transition='all .25s';setTimeout(()=>t.remove(),300);},2800);
+}
+
+// ─── BOOT ───
+window.addEventListener('load',()=>{
+  tryRestoreSession();
+});
+</script>
+</body>
+</html>

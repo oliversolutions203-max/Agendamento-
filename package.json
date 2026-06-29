@@ -1,0 +1,20 @@
+{
+  "name": "sistema-jonathan",
+  "version": "1.0.0",
+  "description": "Sistema de agendamento com Node.js, SQLite e publicação opcional via Cloudflared.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "nodejs",
+    "sqlite",
+    "agendamento",
+    "cloudflared"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "sqlite3": "^6.0.1"
+  }
+}
